@@ -1,0 +1,47 @@
+# configs/default.yaml
+# ──────────────────────────────────────────────────────────────────────────
+# Default TRST configuration for LIHC binary classification
+# (early-stage vs late-stage immune cell classification)
+# ──────────────────────────────────────────────────────────────────────────
+
+# ── Data ──────────────────────────────────────────────────────────────────
+data:
+  methylation_path: null          # Path to GDC methylation TSV
+  expression_path: null           # Path to GDC expression TSV
+  labels_path: data/labels.csv
+  modality: fused                 # methylation | expression | fused
+  top_k_methylation: 5000         # Top-variance CpG features to retain
+  top_k_expression: 5000          # Top-variance gene features to retain
+  missing_thresh: 0.20            # Drop features with >20% missing values
+
+# ── Model ─────────────────────────────────────────────────────────────────
+model:
+  hidden_dim: 128
+  grid_h: 6
+  grid_w: 6
+  steps: 6                        # Recurrent GaussAttn time-steps T
+  lif_decay: 0.9
+  lif_thresh: 1.0
+  dropout: 0.10
+
+# ── Loss ──────────────────────────────────────────────────────────────────
+loss:
+  name: maxsup
+  alpha: 0.1                      # MaxSup top-1 logit penalty weight
+
+# ── Training ──────────────────────────────────────────────────────────────
+training:
+  folds: 5
+  max_epochs: 100
+  batch_size: 32
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  patience: 15                    # Early-stopping patience
+  seed: 42
+  num_workers: 0
+
+# ── Output ────────────────────────────────────────────────────────────────
+output:
+  save_dir: checkpoints
+  figures_dir: figures
+  log_level: INFO
